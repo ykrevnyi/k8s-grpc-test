@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: http-client
+  namespace: yk-grpc-test
+  labels:
+    app: http-client
+spec:
+  type: NodePort
+  ports:
+  - port: 8080
+    name: http
+    protocol: TCP
+    targetPort: 8080
+    nodePort: 30080
+  selector:
+    app: http-client
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: http-client
+  namespace: yk-grpc-test
+  labels:
+    app: http-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: http-client
+  template:
+    metadata:
+      labels:
+        app: http-client
+      annotations:
+        sidecar.istio.io/inject: "true"
+    spec:
+      containers:
+      - name: http-client
+        image: ykrevnyi969/grpc-test:client-0.2.0
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: GRPC_SERVER_ADDR
+          value: "grpc-server:50051"
+        - name: PORT
+          value: "8080"

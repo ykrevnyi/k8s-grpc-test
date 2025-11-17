@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package replica;
+
+option go_package = "http-client/proto";
+
+service ReplicaService {
+  rpc GetReplica(Empty) returns (ReplicaResponse);
+}
+
+message Empty {}
+
+message ReplicaResponse {
+  string replica_number = 1;
+  string hostname = 2;
+}
